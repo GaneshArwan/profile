@@ -20,6 +20,8 @@ export const Contact = ({ isDarkMode }) => {
   const [statusMessage, setStatusMessage] = useState(null);
 
   const recaptchaRef = useRef(null);
+  const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+  const isRecaptchaEnabled = Boolean(recaptchaSiteKey) || import.meta.env.MODE === 'test';
 
   const bgImage = useBackgroundImage(LOCAL_BACKGROUNDS.contact, REMOTE_BACKGROUNDS.contact);
 
@@ -89,7 +91,11 @@ export const Contact = ({ isDarkMode }) => {
       }
     }
 
-    if (!recaptchaToken) {
+    if (!isRecaptchaEnabled) {
+      newErrors.recaptcha = isIndonesian
+        ? 'reCAPTCHA tidak tersedia di lingkungan ini. Silakan kirim email langsung ke wiliamzwili135@gmail.com.'
+        : 'reCAPTCHA is unavailable in this environment. Please email wiliamzwili135@gmail.com directly.';
+    } else if (!recaptchaToken) {
       newErrors.recaptcha = t('contact.validation.recaptchaRequired') || 'Please complete the reCAPTCHA verification.';
     }
 
@@ -444,21 +450,32 @@ export const Contact = ({ isDarkMode }) => {
               {/* reCAPTCHA verification container */}
               <div className="my-4 w-full">
                 <div className="transform scale-[0.82] origin-top-left sm:scale-100 sm:origin-top-left">
-                  <ReCAPTCHA
-                    ref={recaptchaRef}
-                    sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
-                    onChange={(token) => {
-                      setRecaptchaToken(token);
-                      if (token) {
-                        setErrors((prev) => {
-                          const next = { ...prev };
-                          delete next.recaptcha;
-                          return next;
-                        });
-                      }
-                    }}
-                    theme={isDarkMode ? "dark" : "light"}
-                  />
+                  {isRecaptchaEnabled ? (
+                    <ReCAPTCHA
+                      ref={recaptchaRef}
+                      sitekey={recaptchaSiteKey}
+                      onChange={(token) => {
+                        setRecaptchaToken(token);
+                        if (token) {
+                          setErrors((prev) => {
+                            const next = { ...prev };
+                            delete next.recaptcha;
+                            return next;
+                          });
+                        }
+                      }}
+                      theme={isDarkMode ? "dark" : "light"}
+                    />
+                  ) : (
+                    <div
+                      role="note"
+                      className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 px-4 py-3 text-xs text-slate-700 dark:text-slate-300"
+                    >
+                      {isIndonesian
+                        ? 'reCAPTCHA tidak dikonfigurasi di pratinjau lokal ini. Kirim email langsung ke wiliamzwili135@gmail.com.'
+                        : 'reCAPTCHA is not configured in this local preview. Email wiliamzwili135@gmail.com directly.'}
+                    </div>
+                  )}
                 </div>
                 {errors.recaptcha && (
                   <p id="recaptcha-error" role="alert" className="text-xs text-rose-600 dark:text-rose-400 font-medium flex items-center gap-1.5 mt-2">
