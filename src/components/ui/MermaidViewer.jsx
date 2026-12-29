@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, useId } from 'react';
 import { ZoomIn, ZoomOut, RotateCcw, Copy, Check, Maximize2, X, Code2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
 import { useI18n } from '../../lib/i18n';
+import { makeSvgResponsive } from '../../lib/mermaidSvg';
 
 export const MermaidViewer = ({ chart, id, title = 'Architecture Workflow', className = '' }) => {
   const { isIndonesian } = useI18n();
@@ -120,11 +121,7 @@ export const MermaidViewer = ({ chart, id, title = 'Architecture Workflow', clas
         const { svg } = await mermaid.render(uniqueRenderId, chart);
         
         if (isMounted) {
-          // Responsive viewBox containment scoped strictly to the root <svg> opening tag
-          const responsiveSvg = svg.replace(/<svg\b([^>]*)>/i, (_, attrs) => {
-            const cleanedAttrs = attrs.replace(/\s+(?:width|height|preserveAspectRatio|style)="[^"]*"/gi, '');
-            return `<svg${cleanedAttrs} width="100%" height="100%" preserveAspectRatio="xMidYMid meet" style="max-width: 100%; max-height: 100%; width: 100%; height: 100%;">`;
-          });
+          const responsiveSvg = makeSvgResponsive(svg);
           setSvgHtml(responsiveSvg);
           setIsLoading(false);
         }

@@ -19,6 +19,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import App from '../../src/App';
 import { ProjectCard } from '../../src/components/ui/ProjectCard';
 import { MermaidViewer } from '../../src/components/ui/MermaidViewer';
+import { makeSvgResponsive } from '../../src/lib/mermaidSvg';
 import { PROJECTS } from '../../src/data/constants';
 import { I18nProvider } from '../../src/lib/i18n';
 import { renderPortfolio, resetTestEnvironment } from './harness';
@@ -600,6 +601,21 @@ describe('Tier Challenger R1: Mermaid Diagrams (R2) & UI Cleanup (R1) Stress Sui
       }).not.toThrow();
 
       expect(screen.getByText('Mermaid Flowchart')).toBeInTheDocument();
+    });
+
+    it('6.6: makeSvgResponsive preserves Mermaid v13 CSS custom properties (--_*) while enforcing responsive sizing', () => {
+      const v13Svg = '<svg id="m1" width="800" height="400" style="--_p:#0b1a11;--_nt:#ecfdf5;max-width:800px;background-color:transparent;"><g /></svg>';
+      const result = makeSvgResponsive(v13Svg);
+
+      expect(result).toContain('--_p:#0b1a11');
+      expect(result).toContain('--_nt:#ecfdf5');
+      expect(result).toContain('background-color:transparent');
+      expect(result).toContain('width="100%"');
+      expect(result).toContain('height="100%"');
+      expect(result).toContain('preserveAspectRatio="xMidYMid meet"');
+      expect(result).toContain('max-width: 100%');
+      expect(result).toContain('max-height: 100%');
+      expect(result).not.toContain('max-width:800px');
     });
   });
 });
